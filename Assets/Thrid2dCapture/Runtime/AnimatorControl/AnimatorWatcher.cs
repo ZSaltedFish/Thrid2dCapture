@@ -7,10 +7,15 @@ using UnityEngine;
 
 namespace com.knight.thrid2dcapture
 {
+    public interface IWatcher
+    {
+        void StartCatch();
+    }
+
     [RequireComponent(typeof(ScreenShoot))]
     [RequireComponent(typeof(Animator))]
     [RequireComponent(typeof(CameraControl))]
-    public class AnimatorWatcher : MonoBehaviour
+    public class AnimatorWatcher : MonoBehaviour, IWatcher
     {
         [Serializable]
         public class AnimationInfo

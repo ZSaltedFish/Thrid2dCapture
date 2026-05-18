@@ -61,7 +61,7 @@ namespace com.knight.thrid2dcapture
             baseColorArray.Apply();
             maskArray.Apply();
 
-            var baseColorArrayPath = actionJson.BaseColorTextureArrayPath;;
+            var baseColorArrayPath = actionJson.BaseColorTextureArrayPath;
             var maskArrayPath = actionJson.MaskTextureArrayPath;
 
             AssetDatabase.CreateAsset(baseColorArray, baseColorArrayPath);

@@ -1,7 +1,7 @@
 {
   "name": "com.zknight.thrid2dcapture",
   "displayName": "Thrid2dCapture",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "A high-performance 3D-to-2D sprite capture tool supporting 16-direction rendering, TextureArray indexing, and customizable AnimatorController generation.",
   "author": {
     "name": "ZKnight"

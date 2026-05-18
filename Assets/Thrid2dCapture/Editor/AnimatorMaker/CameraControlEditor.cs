@@ -26,7 +26,7 @@ namespace com.knight.thrid2dcapture
         {
             var cameraControl = (CameraControl)target;
             if (!cameraControl) { Debug.LogError("Target is null"); return; }
-            if (!cameraControl.TryGetComponent<AnimatorWatcher>(out var watcher)) { Debug.LogError("没有AnimatorWatcher"); }
+            if (!cameraControl.TryGetComponent<IWatcher>(out var watcher)) { Debug.LogError("没有IWatcher"); return; }
 
             watcher.StartCatch();
         }

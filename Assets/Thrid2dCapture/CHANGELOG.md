@@ -2,6 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.2] - 2026-05-18
+- **简单录制功能**: 添加了轻量化的录制功能，按照需求录制指定秒数，帧率的图片，并生成TextureArray
+
 ## [1.2.1] - 2026-04-19
 ### Added
 - **CustomGen 功能**: 在自动生成 AnimatorController 时支持自定义逻辑调整，提升了工作流的灵活性。
