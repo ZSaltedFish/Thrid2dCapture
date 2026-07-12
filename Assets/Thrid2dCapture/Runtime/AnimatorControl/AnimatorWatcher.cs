@@ -7,10 +7,15 @@ using UnityEngine;
 
 namespace com.knight.thrid2dcapture
 {
+    public interface IWatcher
+    {
+        void StartCatch();
+    }
+
     [RequireComponent(typeof(ScreenShoot))]
     [RequireComponent(typeof(Animator))]
     [RequireComponent(typeof(CameraControl))]
-    public class AnimatorWatcher : MonoBehaviour
+    public class AnimatorWatcher : MonoBehaviour, IWatcher
     {
         [Serializable]
         public class AnimationInfo
@@ -25,6 +30,7 @@ namespace com.knight.thrid2dcapture
         public AnimationInfo[] AnimationInfos;
         public ScreenShoot Shoot;
         public bool NoOutputModel;
+        public string CustomGenClassName;
 
         private PlayableController _playable;
         private RotateController _rotate;
@@ -111,7 +117,8 @@ namespace com.knight.thrid2dcapture
 #if UNITY_EDITOR
                 var jsonObj = new JsonGen(_playableClips, _playableActionTypes, Shoot.AssetRootPath, name, _cameraControl.Width, _cameraControl.Height, 30)
                 {
-                    ExtensionGen = _extensionGen
+                    ExtensionGen = _extensionGen,
+                    CustomGenClassName = CustomGenClassName
                 };
                 _ = jsonObj.GenerateJson();
                 EditorApplication.isPlaying = false;
