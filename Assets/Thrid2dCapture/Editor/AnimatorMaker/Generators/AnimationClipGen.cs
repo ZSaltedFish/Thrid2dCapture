@@ -51,7 +51,7 @@ namespace com.knight.thrid2dcapture
                     kfArray[index] = keyFrame;
                 }
                 var curve = new AnimationCurve(kfArray);
-                clip.SetCurve("", typeof(Renderer), "material._ArrayIndex", curve);
+                clip.SetCurve("SubRenderer", typeof(Renderer), "material._ArrayIndex", curve);
 
                 if (IsLoopingCheck(actJson.Type))
                 {

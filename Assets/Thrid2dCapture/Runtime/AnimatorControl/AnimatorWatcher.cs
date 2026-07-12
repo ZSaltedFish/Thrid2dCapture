@@ -43,6 +43,7 @@ namespace com.knight.thrid2dcapture
 
         private ActionType[] _playableActionTypes;
         private AnimationClip[] _playableClips;
+        private readonly Dictionary<string, CaptureFrameTransform[]> _frameTransforms = new();
 
         public void Start()
         {
@@ -115,7 +116,7 @@ namespace com.knight.thrid2dcapture
             {
                 Debug.Log("AnimatorWatcher Finish Capture, To create AnimationClip");
 #if UNITY_EDITOR
-                var jsonObj = new JsonGen(_playableClips, _playableActionTypes, Shoot.AssetRootPath, name, _cameraControl.Width, _cameraControl.Height, 30)
+                var jsonObj = new JsonGen(_playableClips, _playableActionTypes, Shoot.AssetRootPath, name, _cameraControl.Width, _cameraControl.Height, 30, _frameTransforms)
                 {
                     ExtensionGen = _extensionGen,
                     CustomGenClassName = CustomGenClassName
@@ -153,8 +154,22 @@ namespace com.knight.thrid2dcapture
                 EditorApplication.isPlaying = false;
 #endif
             }
+            _cameraControl.FrameTarget(out var frameTransform);
+            RecordFrameTransform(animName, (int)_rotate.CurrentIndex, index, frameTransform);
             Shoot.OutputShoot(charName, rotate, animName, index);
             _hasOutput = false;
+        }
+
+        private void RecordFrameTransform(string animationName, int rotateIndex, int frameIndex, CaptureFrameTransform value)
+        {
+            var frameCount = Mathf.RoundToInt(_playableClips[_currentClip].length * _playableClips[_currentClip].frameRate);
+            if (!_frameTransforms.TryGetValue(animationName, out var values))
+            {
+                values = new CaptureFrameTransform[frameCount * (int)RotateType.End];
+                _frameTransforms.Add(animationName, values);
+            }
+            var index = rotateIndex * frameCount + frameIndex;
+            if (index >= 0 && index < values.Length) values[index] = value;
         }
 
         public void OnDestroy()

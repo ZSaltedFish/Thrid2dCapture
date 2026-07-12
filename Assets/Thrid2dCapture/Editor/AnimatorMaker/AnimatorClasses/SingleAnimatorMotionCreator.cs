@@ -178,6 +178,7 @@ namespace com.knight.thrid2dcapture
             blockPropSingle.ColorArray = AssetDatabase.LoadAssetAtPath<Texture2DArray>(json.BaseColorTextureArrayPath);
             blockPropSingle.MaskArray = AssetDatabase.LoadAssetAtPath<Texture2DArray>(json.MaskTextureArrayPath);
             blockPropSingle.AnimCount = json.FrameCount;
+            blockPropSingle.FrameTransforms = json.FrameTransforms;
         }
     }
 }
