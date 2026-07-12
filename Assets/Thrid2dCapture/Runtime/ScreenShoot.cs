@@ -75,6 +75,7 @@ namespace com.knight.thrid2dcapture
         private byte[] CaptureCamera()
         {
             if (!_targetCamera || !_maskCamera) InitializedRenderCamera();
+            SyncRenderCamera(_targetCamera, false);
             if (!_targetTexture || !_maskTexture) InitializeRenderTexture((int)Size.x, (int)Size.y);
 
             _targetCamera.Render();
@@ -89,6 +90,7 @@ namespace com.knight.thrid2dcapture
         private byte[] CaptureCameraMask()
         {
             if (!_targetCamera || !_maskCamera) InitializedRenderCamera();
+            SyncRenderCamera(_maskCamera, true);
             if (!_targetTexture || !_maskTexture) InitializeRenderTexture((int)Size.x, (int)Size.y);
 
             Shader.SetGlobalFloat("_MASKSWITCH", 1f);
@@ -142,6 +144,18 @@ namespace com.knight.thrid2dcapture
                 _maskCamera.clearFlags = CameraClearFlags.SolidColor;
                 _maskCamera.backgroundColor = Color.black;
             }
+        }
+
+        private void SyncRenderCamera(Camera renderCamera, bool mask)
+        {
+            var targetTexture = renderCamera.targetTexture;
+            renderCamera.CopyFrom(MainCamera);
+            renderCamera.targetTexture = targetTexture;
+            renderCamera.enabled = false;
+            if (!mask) return;
+            renderCamera.cullingMask = MaskCameraLayer;
+            renderCamera.clearFlags = CameraClearFlags.SolidColor;
+            renderCamera.backgroundColor = Color.black;
         }
         #region FOR_TESTING
 #if THRID2DCAPTURE

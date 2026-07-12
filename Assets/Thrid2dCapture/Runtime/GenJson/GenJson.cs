@@ -22,6 +22,15 @@ namespace com.knight.thrid2dcapture
         public string BaseColorTextureArrayPath;
         public string MaskTextureArrayPath;
         public string AnimationClipPath;
+        public CaptureFrameTransform[] FrameTransforms;
+    }
+
+    [Serializable]
+    public struct CaptureFrameTransform
+    {
+        public float OffsetX;
+        public float OffsetY;
+        public float OrthographicSize;
     }
 
     public class GenJson

@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2026-07-12
+
+### Added
+
+- 新增基于 Renderer 世界边框的逐帧自动取景。
+- 新增每动作、每方向、每帧的偏移和正交尺寸记录。
+- 新增 `Res/Prefabs/EntityFor1.3` 标准 Prefab、材质及 `EntityFor1.3/SubRenderer` 运行时层级。
+
+### Changed
+
+- 截图摄像机改为正交投影，并在每帧截图前自动居中和调整尺寸。
+- `_ArrayIndex` 动画曲线改为绑定子对象 `SubRenderer`。
+- `BlockPropSingle` 现在根据当前方向和帧调整 `SubRenderer` 的位置与缩放。
+- 非循环动作结束后保持最后一帧的位移和缩放。
+- 截图用颜色与遮罩摄像机每帧同步主摄像机参数。
+
+### Fixed
+
+- 修复 Unity `Vector2` 被 Newtonsoft.Json 序列化时产生的自引用异常。
+- 修复 `EasyCapture` 第一帧关键帧时间除零问题。
+
 ## [1.2.2] - 2026-05-18
 - **简单录制功能**: 添加了轻量化的录制功能，按照需求录制指定秒数，帧率的图片，并生成TextureArray
 

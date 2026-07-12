@@ -18,7 +18,8 @@ namespace com.knight.thrid2dcapture
                 _propBlock = new MaterialPropertyBlock();
             }
 
-            var renderer = animator.GetComponent<Renderer>();
+            var renderer = animator.GetComponentInChildren<Renderer>();
+            if (!renderer) return;
             renderer.GetPropertyBlock(_propBlock);
             _propBlock.SetTexture(BaseColorArrayProp, BaseColorArray);
             _propBlock.SetTexture(MaskArrayProp, MaskArray);

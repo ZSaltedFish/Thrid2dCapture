@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.IO;
+using System.Collections.Generic;
 
 
 #if UNITY_EDITOR
@@ -27,6 +28,7 @@ namespace com.knight.thrid2dcapture
         private float _timeInterval = 0;
         private float _nextTime = 0;
         private int _lastIndex;
+        private readonly List<CaptureFrameTransform> _frameTransforms = new();
 
         public void Start()
         {
@@ -53,6 +55,8 @@ namespace com.knight.thrid2dcapture
             if (!_isRunning) return;
             if (!_hasCapture) return;
 
+            CameraControl.FrameTarget(out var frameTransform);
+            _frameTransforms.Add(frameTransform);
             Shoot.OutputShoot("", gameObject.name, "", _index++);
             _isFinished = _index == _lastIndex;
             _hasCapture = false;
@@ -64,6 +68,7 @@ namespace com.knight.thrid2dcapture
             _isFinished = false;
             _index = 0;
             _isOver = false;
+            _frameTransforms.Clear();
             _timeInterval = 1 / FramePerSecond;
             _lastIndex = Mathf.FloorToInt(FramePerSecond * During);
         }
@@ -124,7 +129,7 @@ namespace com.knight.thrid2dcapture
             {
                 kfArray[i] = new Keyframe()
                 {
-                    time = FramePerSecond / (float)i,
+                    time = i / (float)FramePerSecond,
                     value = i
                 };
             }
@@ -135,9 +140,33 @@ namespace com.knight.thrid2dcapture
                 frameRate = FramePerSecond
             };
             var curve = new AnimationCurve(kfArray);
-            clip.SetCurve("", typeof(Renderer), "material._ArrayIndex", curve);
+            clip.SetCurve("SubRenderer", typeof(Renderer), "material._ArrayIndex", curve);
+            AddSubRendererTransformCurves(clip);
 
             AssetDatabase.CreateAsset(clip, clipPath);
+        }
+
+        private void AddSubRendererTransformCurves(AnimationClip clip)
+        {
+            if (_frameTransforms.Count != _lastIndex) return;
+            var positionX = new Keyframe[_lastIndex];
+            var positionY = new Keyframe[_lastIndex];
+            var scaleX = new Keyframe[_lastIndex];
+            var scaleY = new Keyframe[_lastIndex];
+            var aspect = Size.y > 0 ? Size.x / Size.y : 1f;
+            for (var i = 0; i < _lastIndex; ++i)
+            {
+                var time = i / (float)FramePerSecond;
+                var value = _frameTransforms[i];
+                positionX[i] = new Keyframe(time, value.OffsetX);
+                positionY[i] = new Keyframe(time, value.OffsetY);
+                scaleX[i] = new Keyframe(time, value.OrthographicSize * 2f * aspect);
+                scaleY[i] = new Keyframe(time, value.OrthographicSize * 2f);
+            }
+            clip.SetCurve("SubRenderer", typeof(Transform), "m_LocalPosition.x", new AnimationCurve(positionX));
+            clip.SetCurve("SubRenderer", typeof(Transform), "m_LocalPosition.y", new AnimationCurve(positionY));
+            clip.SetCurve("SubRenderer", typeof(Transform), "m_LocalScale.x", new AnimationCurve(scaleX));
+            clip.SetCurve("SubRenderer", typeof(Transform), "m_LocalScale.y", new AnimationCurve(scaleY));
         }
 #endif
     }

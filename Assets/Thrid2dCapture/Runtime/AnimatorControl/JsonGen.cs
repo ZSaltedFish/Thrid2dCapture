@@ -3,6 +3,7 @@ using System.Linq;
 using System;
 using System.IO;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 
 namespace com.knight.thrid2dcapture
 {
@@ -18,7 +19,9 @@ namespace com.knight.thrid2dcapture
         private AnimationClip[] _clips;
         private ActionType[] _actTypes;
         private int _rate;
-        public JsonGen(AnimationClip[] clips, ActionType[] actTypes, string basePath, string charName, int texWidth, int texHeight, int rate)
+        private readonly Dictionary<string, CaptureFrameTransform[]> _frameTransforms;
+        public JsonGen(AnimationClip[] clips, ActionType[] actTypes, string basePath, string charName, int texWidth, int texHeight, int rate,
+            Dictionary<string, CaptureFrameTransform[]> frameTransforms = null)
         {
             _basePath = basePath;
             _charName = charName;
@@ -27,6 +30,7 @@ namespace com.knight.thrid2dcapture
             _clips = clips;
             _actTypes = actTypes;
             _rate = rate;
+            _frameTransforms = frameTransforms;
         }
 
         public GenJson GenerateJson()
@@ -71,6 +75,9 @@ namespace com.knight.thrid2dcapture
                     BaseColorTextureArrayPath = Path.Combine(_basePath, _charName, clip.name, $"{_charName}_{actType}_BaseColorArray.asset").Replace('\\', '/'),
                     MaskTextureArrayPath = Path.Combine(_basePath, _charName, clip.name, $"{_charName}_{actType}_MaskArray.asset").Replace('\\', '/'),
                     AnimationClipPath = Path.Combine(_basePath, _charName, $"{clip.name}.anim").Replace('\\', '/'),
+                    FrameTransforms = _frameTransforms != null && _frameTransforms.TryGetValue(clip.name, out var transforms)
+                        ? transforms
+                        : null,
                 };
 
                 genJson.SingleActionJsons[i] = singleActionJson;
