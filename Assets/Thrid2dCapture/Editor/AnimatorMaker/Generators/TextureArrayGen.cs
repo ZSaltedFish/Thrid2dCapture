@@ -1,6 +1,7 @@
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
 
 namespace com.knight.thrid2dcapture
 {
@@ -36,8 +37,10 @@ namespace com.knight.thrid2dcapture
 
             //SetTextureReadWriteEnable(actionPath);
             var count = actionJson.FrameCount;
-            var baseColorArray = new Texture2DArray(_srcJson.TextureWidth, _srcJson.TextureHeight, count * (_ROT_TYPES.Length -1), TextureFormat.DXT5, false);
-            var maskArray = new Texture2DArray(_srcJson.TextureWidth, _srcJson.TextureHeight, count * (_ROT_TYPES.Length -1), TextureFormat.DXT1, false);
+            var arrayDepth = count * (_ROT_TYPES.Length - 1);
+            var baseColorTextures = new Texture2D[arrayDepth];
+            var maskTextures = new Texture2D[arrayDepth];
+
             foreach (var rotateType in _ROT_TYPES)
             {
                 if (rotateType == RotateType.End) continue;
@@ -53,19 +56,94 @@ namespace com.knight.thrid2dcapture
                         throw new FileNotFoundException($"No Texture Found {baseColorName} or {maskName}");
                     }
 
-                    Graphics.CopyTexture(baseColorTex, 0, 0, baseColorArray, i + ((int)rotateType * count), 0);
-                    Graphics.CopyTexture(maskTex, 0, 0, maskArray, i + ((int)rotateType * count), 0);
+                    var arrayIndex = i + ((int)rotateType * count);
+                    baseColorTextures[arrayIndex] = baseColorTex;
+                    maskTextures[arrayIndex] = maskTex;
                 }
             }
 
-            baseColorArray.Apply();
-            maskArray.Apply();
+            var baseColorArray = CreateTextureArray(baseColorTextures, $"{actionJson.AnimName} base color");
+            var maskArray = CreateTextureArray(maskTextures, $"{actionJson.AnimName} mask");
 
             var baseColorArrayPath = actionJson.BaseColorTextureArrayPath;
             var maskArrayPath = actionJson.MaskTextureArrayPath;
 
             AssetDatabase.CreateAsset(baseColorArray, baseColorArrayPath);
             AssetDatabase.CreateAsset(maskArray, maskArrayPath);
+        }
+
+        private static Texture2DArray CreateTextureArray(Texture2D[] sourceTextures, string textureGroupName)
+        {
+            var firstTexture = sourceTextures[0];
+            var width = firstTexture.width;
+            var height = firstTexture.height;
+            var graphicsFormat = firstTexture.graphicsFormat;
+            var canCopyDirectly = true;
+
+            for (var i = 1; i < sourceTextures.Length; ++i)
+            {
+                var texture = sourceTextures[i];
+                if (texture.width != width || texture.height != height || texture.graphicsFormat != graphicsFormat)
+                {
+                    canCopyDirectly = false;
+                    break;
+                }
+            }
+
+            if (canCopyDirectly)
+            {
+                var textureArray = new Texture2DArray(width, height, sourceTextures.Length, graphicsFormat, TextureCreationFlags.None);
+                for (var i = 0; i < sourceTextures.Length; ++i)
+                {
+                    Graphics.CopyTexture(sourceTextures[i], 0, 0, textureArray, i, 0);
+                }
+
+                textureArray.Apply();
+                return textureArray;
+            }
+
+            Debug.LogWarning(
+                $"{textureGroupName} contains textures with different sizes or formats. " +
+                $"They will be converted to {width}x{height} RGBA32 before creating the texture array.");
+
+            var convertedArray = new Texture2DArray(width, height, sourceTextures.Length, TextureFormat.RGBA32, false);
+            for (var i = 0; i < sourceTextures.Length; ++i)
+            {
+                CopyTextureWithConversion(sourceTextures[i], convertedArray, i, width, height);
+            }
+
+            convertedArray.Apply(false, true);
+            return convertedArray;
+        }
+
+        private static void CopyTextureWithConversion(Texture2D source, Texture2DArray destination, int destinationIndex,
+            int width, int height)
+        {
+            var temporary = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32,
+                RenderTextureReadWrite.Default);
+            var previousActive = RenderTexture.active;
+            Texture2D readableTexture = null;
+
+            try
+            {
+                Graphics.Blit(source, temporary);
+                RenderTexture.active = temporary;
+
+                readableTexture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                readableTexture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                readableTexture.Apply();
+                destination.SetPixels32(readableTexture.GetPixels32(), destinationIndex, 0);
+            }
+            finally
+            {
+                RenderTexture.active = previousActive;
+                if (readableTexture)
+                {
+                    Object.DestroyImmediate(readableTexture);
+                }
+
+                RenderTexture.ReleaseTemporary(temporary);
+            }
         }
 
         private static void SetTextureReadWriteEnable(string path)
