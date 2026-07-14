@@ -8,6 +8,7 @@ namespace com.knight.thrid2dcapture
         [Range(0, 90f)] [InspectorName("摄像机角度")]public float UpAngle;
         [Range(1f, 12f)] public float Distance = 5f;
         [Range(0f, 10f)] public float CameraFowardDistance = 0f;
+        [Range(0f, .5f)] [InspectorName("边框留白比例")] public float FramePadding = .05f;
         public int Width = 128, Height = 128;
 
         public void Start()
@@ -57,6 +58,14 @@ namespace com.knight.thrid2dcapture
             foreach (var targetRenderer in renderers)
             {
                 if (!targetRenderer.enabled || !targetRenderer.gameObject.activeInHierarchy) continue;
+
+                // A manually evaluated animation can move a skinned mesh while it is outside the
+                // camera's previous bounds. Keep skinning active so bounds represents this frame.
+                if (targetRenderer is SkinnedMeshRenderer skinnedRenderer)
+                {
+                    skinnedRenderer.updateWhenOffscreen = true;
+                }
+
                 var bounds = targetRenderer.bounds;
                 var center = bounds.center;
                 var extents = bounds.extents;
@@ -77,6 +86,7 @@ namespace com.knight.thrid2dcapture
             var size = max - min;
             var aspect = Height > 0 ? Width / (float)Height : SrcCamera.aspect;
             var orthographicSize = Mathf.Max(size.y * .5f, size.x * .5f / Mathf.Max(aspect, .0001f));
+            orthographicSize *= 1f + Mathf.Max(0f, FramePadding);
             orthographicSize = Mathf.Max(orthographicSize, .0001f);
 
             SrcCamera.transform.position += cameraTransform.right * localCenter.x + cameraTransform.up * localCenter.y;

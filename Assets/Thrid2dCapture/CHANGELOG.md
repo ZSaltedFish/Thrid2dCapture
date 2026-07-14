@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.1] - 2026-07-15
+
+### Changed
+
+- TextureArray 生成现在自动采用输入纹理的实际尺寸和 GPU 格式；同组帧不一致时自动转换为统一的 RGBA32。
+- 自动取景增加可配置的边框留白比例，默认保留 5% 空间。
+
+### Fixed
+
+- 修复输入纹理与 TextureArray 的尺寸或压缩格式不同导致 `Graphics.CopyTexture` 失败的问题。
+- 修复蒙皮模型离开旧边框后 bounds 未及时更新，导致个别动画帧出界的问题。
+
 ## [1.3.0] - 2026-07-12
 
 ### Added
