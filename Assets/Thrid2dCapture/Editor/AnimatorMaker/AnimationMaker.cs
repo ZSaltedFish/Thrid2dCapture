@@ -11,7 +11,7 @@ namespace com.knight.thrid2dcapture
         private string _clipPath;
         private string _imagePath;
 
-        [MenuItem("Tools/Thrid2dCapture/AnimationMaker")]
+        [MenuItem("Thrid2dCapture/Tools/AnimationMaker")]
         public static void ShowWindow()
         {
             var window = GetWindow<AnimationMaker>();
